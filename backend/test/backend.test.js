@@ -125,6 +125,22 @@ test('verified public enrollment assigns a marketplace role once and preserves e
  assert.equal(assignments,1);
 });
 
+test('deep health checks actual auth, workspace initialization and brief access',async t=>{
+ const config={STORAGE:'supabase',SUPABASE_URL:'https://example.invalid',SUPABASE_PUBLISHABLE_KEY:'publishable',SUPABASE_SERVICE_ROLE_KEY:'server-only'};
+ let failWorkspace=false;
+ const db=cloud(config,async(url,options)=>{
+  if(url.pathname==='/auth/v1/settings')return {ok:true,json:async()=>({external:{email:true},disable_signup:false,mailer_autoconfirm:false})};
+  assert.equal(options.headers.apikey,'server-only');
+  if(url.pathname==='/rest/v1/unvague_workspace_state')return {ok:true,json:async()=>failWorkspace?[]:[{id:1,version:1}]};
+  assert.equal(url.pathname,'/rest/v1/unvague_briefs');
+  return {ok:true,json:async()=>[]};
+ });
+ const call=api(t,config,db);
+ const healthy=await call('health?deep=1');
+ assert.equal(healthy.code,200);assert.equal(healthy.data.workspace_ready,true);assert.equal(healthy.data.briefs_ready,true);assert.equal(healthy.data.auth.signup_enabled,true);
+ failWorkspace=true;const degraded=await call('health?deep=1');assert.equal(degraded.code,503);assert.equal(degraded.data.workspace_ready,false);
+});
+
 test('checking an unclear scope cannot silently confirm it',async t=>{
  const call=api(t);
  const created=await call('briefs','POST',{request:'Website without checkout'});

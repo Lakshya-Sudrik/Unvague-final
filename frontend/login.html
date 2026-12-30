@@ -92,7 +92,8 @@
     </nav>
     <div class="nav-actions">
       <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme" title="Toggle theme">☀</button>
-      <a class="cta-button" href="#auth-form">Log in <span aria-hidden="true">→</span></a>
+      <a class="auth-nav-link" href="login.html">Log in</a>
+      <a class="cta-button" href="login.html?mode=signup">Sign up</a>
     </div>
   </header>
 
@@ -136,18 +137,22 @@
 
       <div class="auth-fields" id="cloud-fields" hidden>
         <label class="full-width" id="signup-name" hidden>Full name <input name="name" type="text" autocomplete="name" maxlength="100" disabled></label>
+        <label id="signup-age" hidden>Age <input name="age" type="number" min="1" max="120" autocomplete="off" disabled></label>
+        <label id="signup-phone" hidden>Phone number <input name="phone" type="tel" autocomplete="tel" minlength="7" maxlength="25" disabled></label>
         <label class="full-width">Email <input name="email" type="email" autocomplete="email"></label>
         <label class="full-width">Password <input name="password" type="password" autocomplete="current-password"></label>
         <label class="full-width" id="signup-confirm" hidden>Confirm password <input name="confirmPassword" type="password" autocomplete="new-password" disabled></label>
       </div>
-      <button type="submit" class="auth-submit">Enter workspace <span aria-hidden="true">→</span></button>
+      <button type="submit" class="auth-submit" disabled>Enter workspace <span aria-hidden="true">→</span></button>
 
-      <p class="auth-note">Connecting to the backend...</p>
+      <p class="auth-note" role="status" aria-live="polite">Connecting to the backend...</p>
+      <button class="auth-demo" type="button" id="resend-confirmation" hidden>Resend verification email</button>
+      <button class="auth-demo" type="button" id="retry-connection" hidden>Retry connection</button>
     </form>
 
-    <button type="button" class="auth-demo" id="demo-client">Continue as demo client →</button>
+    <button type="button" class="auth-demo" id="demo-client" hidden>Continue as demo client →</button>
 
-    <button type="button" class="auth-demo" id="demo-freelancer-2">Continue as second demo freelancer</button>
+    <button type="button" class="auth-demo" id="demo-freelancer-2" hidden>Continue as second demo freelancer</button>
     <a class="login-back" href="index.html">Back to home ↑</a>
   </div>
 
@@ -191,6 +196,10 @@
       const adminRole = document.getElementById('admin-role');
       const nameField = document.getElementById('signup-name');
       const confirmField = document.getElementById('signup-confirm');
+      const ageField = document.getElementById('signup-age');
+      const phoneField = document.getElementById('signup-phone');
+      const resend = document.getElementById('resend-confirmation');
+      const retry = document.getElementById('retry-connection');
       const password = form.elements.password;
       let signup = false;
       function setMode(create) {
@@ -205,7 +214,7 @@
         adminRole.hidden = create;
         adminRole.querySelector('input').disabled = create;
         if (create && form.elements.role.value === 'admin') form.querySelector('[name="role"][value="client"]').checked = true;
-        for (const field of [nameField, confirmField]) {
+        for (const field of [nameField, ageField, phoneField, confirmField]) {
           field.hidden = !create;
           const input = field.querySelector('input');
           input.disabled = !create;
@@ -217,7 +226,12 @@
         submit.textContent = create ? 'Create account →' : 'Enter workspace →';
         note.textContent = create ? 'Use a password of at least 8 characters. Verify your email before signing in.' : 'Sign in with your verified Supabase account.';
       }
-      const ready = UnvagueAPI.settings().then(({storage}) => {
+      let ready;
+      function connect() {
+        retry.hidden = true;
+        submit.disabled = true;
+        note.textContent = 'Connecting to the backend...';
+        ready = UnvagueAPI.settings().then(({storage}) => {
         const cloud = storage === 'supabase';
         document.getElementById('cloud-fields').hidden = !cloud;
         form.querySelector('.auth-roles').hidden = cloud;
@@ -236,8 +250,21 @@
             note.textContent = fragment.has('error') ? (fragment.get('error_description') || 'Email verification failed. Please try again.') : 'Email verification completed. Log in to continue.';
           }
         } else note.textContent = 'Choose a local demo identity. Workspace records are saved by the backend.';
+        submit.disabled = false;
+        buttons.forEach(button => button.disabled = false);
         return storage;
-      }).catch(error => { note.textContent = error.message; submit.disabled = true; buttons.forEach(button => button.disabled = true); });
+        }).catch(error => { note.textContent = error.message; submit.disabled = true; buttons.forEach(button => button.disabled = true); retry.hidden = false; return null; });
+      }
+      connect();
+      retry.addEventListener('click', connect);
+      resend.addEventListener('click', async () => {
+        const email = form.elements.email.value.trim();
+        if (!form.elements.email.checkValidity() || !email) { note.textContent = 'Enter a valid email address first.'; return; }
+        resend.disabled = true;
+        try { await UnvagueAPI.resendConfirmation(email); note.textContent = 'If this account needs confirmation, check your inbox and spam folder.'; }
+        catch (error) { note.textContent = error.message; }
+        finally { resend.disabled = false; }
+      });
       modeButtons[0].addEventListener('click', () => setMode(false));
       modeButtons[1].addEventListener('click', () => setMode(true));
       async function enter(role, credentials) {
@@ -245,7 +272,7 @@
         try {
           await UnvagueAPI.enter(role, credentials);
           window.location.href = 'workspace.html';
-        } catch (error) { note.textContent = error.message; submit.disabled = false; }
+        } catch (error) { note.textContent = error.message; resend.hidden = error.code !== 'email_not_confirmed' && !/email not confirmed/i.test(error.message); submit.disabled = false; }
       }
       form.addEventListener('submit', async event => {
         event.preventDefault();
@@ -255,19 +282,21 @@
         if (storage === 'supabase' && signup) {
           if (data.password !== data.confirmPassword) { note.textContent = 'Passwords do not match.'; return; }
           if (!data.name.trim()) { note.textContent = 'Enter your full name.'; return; }
+          if (!/^[+0-9() .-]{7,25}$/.test(data.phone.trim())) { note.textContent = 'Enter a valid phone number.'; return; }
           submit.disabled = true;
           modeButtons.forEach(button => button.disabled = true);
           try {
-            const result = await UnvagueAPI.signUp({ email: data.email.trim(), password: data.password, name: data.name.trim(), role: data.role });
+            const result = await UnvagueAPI.signUp({ email: data.email.trim(), password: data.password, name: data.name.trim(), age: data.age, phone: data.phone.trim(), role: data.role });
             setMode(false);
             password.value = '';
             form.elements.confirmPassword.value = '';
+            resend.hidden = !result.verificationRequired;
             note.textContent = result.verificationRequired ? 'Check your email for the confirmation link. After verifying, return here to log in.' : 'Account created. Log in to continue.';
           } catch (error) { note.textContent = error.message; }
           finally { submit.disabled = false; modeButtons.forEach(button => button.disabled = false); }
           return;
         }
-        await enter(data.role, storage === 'supabase' ? {email:data.email, password:data.password} : undefined);
+        await enter(data.role, storage === 'supabase' ? {email:data.email.trim(), password:data.password} : undefined);
       });
       buttons[0].addEventListener('click', async () => { if (await ready === 'local') await enter('client'); });
       buttons[1].addEventListener('click', async () => { if (await ready === 'local') await enter('freelancer-2'); });

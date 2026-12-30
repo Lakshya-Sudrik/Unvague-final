@@ -45,7 +45,13 @@ function createApp(config={},database){
  }
  app.use(express.json({limit:'64kb'}));
  app.get('/api/auth/config',(req,res)=>res.json(mode==='supabase'?{storage:mode,url:config.SUPABASE_URL,key:config.SUPABASE_PUBLISHABLE_KEY}:{storage:mode}));
- app.get('/api/health',(req,res)=>res.json({status:'ok',storage:mode,ai_configured:hasGeminiKey||hasOpenAIKey}));
+ app.get('/api/health',wrap(async(req,res)=>{
+  const summary={status:'ok',storage:mode,ai_configured:hasGeminiKey||hasOpenAIKey};
+  if(req.query.deep!=='1'||mode!=='supabase')return res.json(summary);
+  const checks=await db.health();
+  const healthy=Boolean(checks.auth?.email_enabled&&checks.workspace_ready&&checks.briefs_ready);
+  res.status(healthy?200:503).json({...summary,status:healthy?'ok':'degraded',...checks});
+ }));
  app.post('/api/auth/complete-signup',wrap(async(req,res)=>{
   if(mode!=='supabase')fail(404,'Account registration is available in cloud mode');
   if(!req.is('application/json')||!req.body||Array.isArray(req.body))fail(400,'Send a JSON object');

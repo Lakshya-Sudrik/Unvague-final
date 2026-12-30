@@ -50,7 +50,7 @@ function cloud(config,send=fetch){
   const secret=config.SUPABASE_SERVICE_ROLE_KEY;
   if(!secret)fail(503,'Workspace storage requires a server service-role key');
   const res=await send(new URL(url,base),{method,signal:AbortSignal.timeout(10000),redirect:'error',
-   headers:{apikey:secret,Authorization:'Bearer '+secret,'Content-Type':'application/json',Prefer:'return=representation'},
+   headers:{apikey:secret,...(secret.startsWith('sb_secret_')?{}:{Authorization:'Bearer '+secret}),'Content-Type':'application/json',Prefer:'return=representation'},
    body:data===undefined?undefined:JSON.stringify(data)});
   if(!res.ok)fail(502,'Workspace storage unavailable. Check schema and service-role key');
   return res.json();
@@ -74,6 +74,14 @@ function cloud(config,send=fetch){
  const route='/rest/v1/unvague_briefs?';
  const key=(u,id)=>route+'owner=eq.'+u.id+'&id=eq.'+id;
  return {
+  async health(){
+   const checks=await Promise.allSettled([
+    send(new URL('/auth/v1/settings',base),{headers:{apikey:config.SUPABASE_PUBLISHABLE_KEY},signal:AbortSignal.timeout(5000),redirect:'error'}).then(async res=>{if(!res.ok)throw Error('Auth unavailable');const settings=await res.json();return {email_enabled:settings.external?.email===true,signup_enabled:settings.disable_signup===false,email_confirmation:settings.mailer_autoconfirm===false};}),
+    stateCall('/rest/v1/unvague_workspace_state?select=id,version&id=eq.1').then(rows=>{if(rows.length!==1)throw Error('Workspace row missing');return true;}),
+    stateCall('/rest/v1/unvague_briefs?select=id&limit=0').then(()=>true)
+   ]);
+   return {auth:checks[0].status==='fulfilled'?checks[0].value:null,workspace_ready:checks[1].status==='fulfilled',briefs_ready:checks[2].status==='fulfilled'};
+  },
   async owner(token){
    return identity(await verifiedAccount(token),token);
   },
