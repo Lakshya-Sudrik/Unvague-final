@@ -1,0 +1,1058 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F9D877">
+  <meta name="description" content="Turn a half-formed idea into a clear project plan with Unvague.">
+  <meta property="og:title" content="Unvague — From an idea to real work">
+  <meta property="og:description" content="Shape a clear project brief, find the right collaborator and make the work real.">
+  <meta property="og:type" content="website">
+  <title>Unvague — From an idea to real work</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ===== COLOR PALETTE ===== */
+    :root {
+      /* Light mode */
+      --bg-light: #F9D877;
+      --text-light: #A051A8;
+      --surface-light: #fdf6e3;
+      --muted-light: #c47ec4;
+      --line-light: #e8c4d8;
+      --accent-light: #8b3d8f;
+
+      /* Dark mode */
+      --bg-dark: #474C80;
+      --text-dark: #F8F7E2;
+      --surface-dark: #3d4170;
+      --muted-dark: #b8bac8;
+      --line-dark: #5a5e8a;
+      --accent-dark: #c8c6e8;
+
+      /* Shared */
+      --display-font: "Syne", "Arial Black", "Franklin Gothic Heavy", sans-serif;
+      --ui-font: "Space Grotesk", "Segoe UI", Arial, sans-serif;
+      --mono-font: "Consolas", "Monospace", monospace;
+      --signal: #ff6b35;
+      --shadow: 0 20px 60px rgba(0,0,0,0.15);
+      --shadow-strong: 0 30px 80px rgba(0,0,0,0.25);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --text: var(--text-dark);
+        --surface: var(--surface-dark);
+        --muted: var(--muted-dark);
+        --line: var(--line-dark);
+        --accent: var(--accent-dark);
+      }
+    }
+
+    :root {
+      --bg: var(--bg-light);
+      --text: var(--text-light);
+      --surface: var(--surface-light);
+      --muted: var(--muted-light);
+      --line: var(--line-light);
+      --accent: var(--accent-light);
+    }
+
+    /* Force light mode by default, toggle with class */
+    html.dark {
+      --bg: var(--bg-dark);
+      --text: var(--text-dark);
+      --surface: var(--surface-dark);
+      --muted: var(--muted-dark);
+      --line: var(--line-dark);
+      --accent: var(--accent-dark);
+    }
+
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--ui-font);
+      font-weight: 400;
+      line-height: 1.6;
+      letter-spacing: 0.01em;
+      transition: background 0.4s ease, color 0.4s ease;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+    img, video, canvas { max-width: 100%; display: block; }
+    h1, h2, h3, h4 { margin: 0; font-family: var(--display-font); font-weight: 700; line-height: 1.05; }
+    p { margin: 0 0 1rem; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+    /* ===== SCROLL HINT ===== */
+    .scroll-indicator {
+      position: fixed;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--mono-font);
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      z-index: 100;
+      animation: bounce 2s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .scroll-indicator svg { width: 1.5rem; height: 1.5rem; stroke: currentColor; }
+    @keyframes bounce { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(8px); } }
+
+    /* ===== NAVIGATION ===== */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(1.5rem, 5vw, 4rem);
+      z-index: 1000;
+      background: linear-gradient(180deg, var(--surface) 0%, transparent 100%);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: var(--display-font);
+      font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: var(--text);
+    }
+    .nav-brand:hover .brand-mark { transform: rotate(6deg) scale(1.05); }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--signal));
+      color: var(--surface);
+      font-size: 1.1rem;
+      font-weight: 900;
+      border-radius: 6px;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    }
+    .nav-links {
+      display: flex;
+      gap: clamp(1.5rem, 3vw, 3rem);
+    }
+    .nav-links a {
+      font-family: var(--mono-font);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0.5rem 0;
+      position: relative;
+      transition: color 0.2s ease;
+    }
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--signal));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-links a:hover::after { transform: scaleX(1); }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .theme-toggle {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 1.1rem;
+      transition: all 0.2s ease;
+    }
+    .theme-toggle:hover { background: var(--accent); border-color: var(--accent); color: var(--surface); transform: scale(1.05); }
+    .cta-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.875rem 1.5rem;
+      background: linear-gradient(135deg, var(--accent), var(--signal));
+      color: var(--surface);
+      font-family: var(--ui-font);
+      font-weight: 600;
+      font-size: 0.875rem;
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .cta-button:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.2); }
+    .cta-button:active { transform: scale(0.98); }
+
+    /* ===== HERO SECTION ===== */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      padding: 72px clamp(1.5rem, 5vw, 4rem) 4rem;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 10%, var(--accent) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 90%, var(--signal) 0%, transparent 50%);
+      opacity: 0.08;
+      pointer-events: none;
+    }
+    .hero-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono-font);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 1.5rem 0;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 2rem;
+    }
+    .hero-header .live-indicator {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--signal);
+      border-radius: 50%;
+      box-shadow: 0 0 0 4px var(--signal)33;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+    /* ===== WORDMARK - 3D INTERACTIVE ===== */
+    .wordmark {
+      display: grid;
+      justify-items: center;
+      text-align: center;
+      margin: 4vh auto 0;
+      position: relative;
+      z-index: 10;
+      perspective: 1000px;
+    }
+    .wordmark h1 {
+      font-family: var(--display-font);
+      font-size: clamp(4rem, 10vw, 8rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 0.95;
+      margin: 0 0 1.5rem;
+      color: var(--text);
+      white-space: nowrap;
+      /* 3D effect via layered shadows */
+      text-shadow:
+        0.02em 0.02em 0 var(--surface),
+        0.04em 0.04em 0 var(--muted),
+        0.06em 0.06em 0 var(--line),
+        0.08em 0.08em 0 var(--accent),
+        0.12em 0.12em 20px rgba(0,0,0,0.15),
+        0 0 60px var(--accent)44;
+      /* Interactive transform */
+      transform-style: preserve-3d;
+      transition: transform 0.15s ease-out, text-shadow 0.15s ease-out;
+      cursor: default;
+      max-width: 100vw;
+      overflow: visible;
+    }
+    .wordmark h1:hover {
+      transform: rotateX(8deg) rotateY(-6deg) scale(1.01);
+      text-shadow:
+        0.04em 0.04em 0 var(--surface),
+        0.08em 0.08em 0 var(--muted),
+        0.12em 0.12em 0 var(--line),
+        0.16em 0.16em 0 var(--accent),
+        0.24em 0.24em 40px rgba(0,0,0,0.25),
+        0 0 100px var(--accent)66;
+    }
+    .wordmark p {
+      margin: 0;
+      font-size: clamp(1rem, 2.5vw, 2rem);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+      color: var(--muted);
+      max-width: 60ch;
+      transform: translateZ(20px);
+    }
+
+    /* ===== COMPUTER STAGE ===== */
+    .stage {
+      position: relative;
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 50vh;
+      padding: 2rem 0 4rem;
+    }
+    .stage-caption {
+      position: absolute;
+      bottom: 4rem;
+      left: clamp(1.5rem, 5vw, 4rem);
+      display: grid;
+      gap: 0.5rem;
+      width: 180px;
+      font-family: var(--mono-font);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .stage-caption span:last-child { font-size: 0.65rem; opacity: 0.6; text-transform: none; font-weight: 400; }
+
+    .computer {
+      position: relative;
+      width: min(55vw, 720px);
+      margin: 0 auto;
+      perspective: 1200px;
+      filter: drop-shadow(0 40px 40px rgba(0,0,0,0.15));
+      animation: machine-arrive 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+    @keyframes machine-arrive { from { opacity: 0; transform: translate3d(0, 30px, 0) scale(0.95); } to { opacity: 1; transform: none; } }
+
+    .monitor {
+      position: relative;
+      background: linear-gradient(135deg, var(--surface) 0%, var(--line) 100%);
+      padding: 12px 24px 16px;
+      border: 2px solid var(--line);
+      border-radius: 28px 28px 22px 22px;
+      box-shadow:
+        inset 2px 2px 4px rgba(255,255,255,0.3),
+        inset -4px -5px 8px rgba(0,0,0,0.1),
+        8px 12px 0 rgba(0,0,0,0.05);
+    }
+    .monitor-top, .monitor-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+      font-family: var(--mono-font);
+      font-size: 0.65rem;
+      font-weight: 600;
+      min-height: 28px;
+    }
+    .monitor-top span strong { color: var(--accent); }
+    .monitor-light {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--signal);
+      box-shadow: 0 0 10px var(--signal), 0 0 20px var(--signal)50;
+      animation: blink 1.5s ease-in-out infinite;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    .monitor-bezel {
+      background: var(--text);
+      border: 4px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow:
+        inset 4px 5px 16px rgba(0,0,0,0.4),
+        0 1px 3px rgba(255,255,255,0.1);
+    }
+    .monitor-screen {
+      aspect-ratio: 16/9;
+      background: var(--text);
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+      isolation: isolate;
+      box-shadow:
+        0 0 0 3px rgba(0,0,0,0.3),
+        inset 0 0 20px rgba(0,0,0,0.5);
+    }
+    .screen-content {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      padding: 2rem;
+      color: var(--bg);
+      text-align: center;
+    }
+    .screen-title {
+      font-family: var(--display-font);
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+    .screen-subtitle {
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      font-weight: 400;
+      opacity: 0.8;
+      max-width: 80%;
+    }
+    .screen-features {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    .feature-chip {
+      padding: 0.5rem 1rem;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      backdrop-filter: blur(10px);
+    }
+
+    .screen-scanlines {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      opacity: 0.06;
+      background: repeating-linear-gradient(0deg, transparent 0 2px, rgba(0,0,0,0.1) 3px 4px);
+      box-shadow: inset 0 0 40px rgba(0,0,0,0.2);
+    }
+
+    .monitor-bottom { gap: 1rem; margin-top: 12px; justify-content: flex-end; }
+    .vent-grille {
+      margin-right: auto;
+      width: 30%;
+      height: 14px;
+      border-radius: 3px;
+      background: repeating-linear-gradient(90deg, var(--muted) 0px, var(--muted) 2px, var(--line) 3px, var(--line) 5px);
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+    }
+    .monitor-badge { font-size: 0.7rem; opacity: 0.7; }
+    .monitor-badge strong { color: var(--signal); }
+    .monitor-power {
+      border: 2px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      box-shadow: inset 1px 1px 3px rgba(255,255,255,0.2);
+      transition: all 0.2s ease;
+    }
+    .monitor-power:hover { background: var(--signal); border-color: var(--signal); color: var(--surface); }
+
+    .computer-neck {
+      height: 24px;
+      width: 30%;
+      background: linear-gradient(90deg, var(--line), var(--surface) 55%, var(--bg));
+      border: 2px solid var(--line);
+      border-radius: 0 0 10px 10px;
+      margin: 8px auto 0;
+    }
+    .computer-base {
+      height: 12px;
+      width: 60%;
+      background: linear-gradient(180deg, var(--surface), var(--line));
+      border: 2px solid var(--line);
+      border-radius: 50% 50% 25% 25% / 80% 80% 30% 30%;
+      margin: 0 auto;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+    }
+    .keyboard {
+      width: 82%;
+      margin: 18px auto 0;
+      height: 70px;
+      transform: rotateX(30deg) rotateZ(-1.5deg);
+      transform-origin: top;
+      background: var(--surface);
+      border-radius: 10px;
+      border: 2px solid var(--line);
+      padding: 8px 10px;
+      box-shadow:
+        inset 1px 1px 3px rgba(255,255,255,0.2),
+        0 8px 0 rgba(0,0,0,0.05);
+    }
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      grid-auto-rows: 14px;
+      gap: 4px;
+    }
+    .keys kbd {
+      height: 14px;
+      background: var(--bg);
+      border-radius: 3px;
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      font: 600 6px var(--mono-font);
+      color: var(--muted);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.1);
+    }
+    .keys .space-key { grid-column: span 8; width: 100%; }
+    .mouse {
+      position: absolute;
+      right: -8%;
+      bottom: 4px;
+      width: 10%;
+      height: 65px;
+      background: linear-gradient(90deg, var(--surface), var(--line));
+      border: 2px solid var(--line);
+      border-radius: 28px 28px 22px 22px;
+      transform: rotate(-14deg);
+      box-shadow:
+        inset 2px 1px 3px rgba(255,255,255,0.2),
+        4px 6px 0 rgba(0,0,0,0.05);
+    }
+    .mouse::before {
+      content: "";
+      display: block;
+      width: 4px;
+      height: 28px;
+      margin: 0 auto;
+      background: var(--muted);
+      border-radius: 3px;
+    }
+
+    /* ===== CONTROLLER ===== */
+    .controller {
+      position: absolute;
+      right: clamp(1.5rem, 5vw, 4rem);
+      bottom: 4rem;
+      width: min(18vw, 220px);
+      display: grid;
+      gap: 1rem;
+    }
+    .play-status { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; font-family: var(--mono-font); font-size: 0.7rem; color: var(--muted); }
+    .play-status .playing-dot { width: 7px; height: 7px; background: var(--signal); border-radius: 50%; box-shadow: 0 0 0 3px var(--signal)33; }
+    .play-status #walkthrough-time { margin-left: auto; color: var(--muted); opacity: 0.7; }
+    .walkthrough-track { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+    .walkthrough-track i { display: block; width: 0; height: 100%; background: linear-gradient(90deg, var(--accent), var(--signal)); border-radius: 2px; transition: width 0.1s linear; }
+    .skip-button { padding: 0.5rem 0 0; text-align: right; font-family: var(--mono-font); font-size: 0.75rem; font-weight: 600; color: var(--muted); transition: color 0.2s; }
+    .skip-button:hover { color: var(--signal); }
+
+    /* ===== WORK SECTION ===== */
+    .work-section {
+      background: var(--surface);
+      color: var(--text);
+      padding: 5rem clamp(1.5rem, 5vw, 4rem) 8rem;
+      scroll-margin-top: 0;
+    }
+    .work-header {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono-font);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding-bottom: 2.5rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .work-section h2 {
+      font-family: var(--display-font);
+      font-size: clamp(3.5rem, 12vw, 8rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 0.95;
+      color: var(--text);
+      margin: 3rem 0 2.5rem;
+      text-shadow:
+        0.02em 0.02em 0 var(--bg),
+        0.04em 0.04em 0 var(--line),
+        0.06em 0.06em 0 var(--accent),
+        0.1em 0.1em 30px rgba(0,0,0,0.1);
+      max-width: 100vw;
+      overflow: visible;
+    }
+    .work-section h2 span { color: var(--signal); font-weight: 500; float: right; line-height: 0.65; }
+    .work-intro { display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding-bottom: 3rem; }
+    .work-intro p { max-width: 480px; font-size: clamp(1.1rem, 2.8vw, 2.2rem); line-height: 1.25; font-weight: 400; letter-spacing: -0.01em; margin: 0; color: var(--text); }
+    .primary-button {
+      color: var(--bg);
+      background: linear-gradient(135deg, var(--accent), var(--signal));
+      border: none;
+      border-radius: 8px;
+      padding: 1.1rem 1.75rem;
+      min-height: 56px;
+      display: inline-flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 2rem;
+      font-family: var(--ui-font);
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.15);
+    }
+    .primary-button:hover { background: linear-gradient(135deg, var(--signal), var(--accent)); transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,0,0,0.2); }
+    .work-roles { border-top: 1px solid var(--line); }
+    .work-role {
+      display: grid;
+      grid-template-columns: 10% 1fr 12% 5%;
+      gap: 1rem;
+      align-items: center;
+      padding: 1.75rem 0;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      color: var(--text);
+      width: 100%;
+      text-align: left;
+      transition: all 0.25s ease;
+    }
+    .work-role:hover { padding-left: 1rem; color: var(--signal); }
+    .work-role-number { font-family: var(--mono-font); font-size: 0.75rem; color: var(--muted); opacity: 0.6; }
+    .work-role strong { font-size: clamp(1.8rem, 3.5vw, 3rem); letter-spacing: -0.03em; color: inherit; }
+    .work-role small { display: block; margin-top: 0.5rem; font-size: 1rem; color: var(--muted); font-weight: 400; }
+    .work-role-icon { font-size: 2.5rem; color: var(--muted); opacity: 0.6; }
+    .work-role-arrow { font-size: 1.5rem; text-align: right; color: var(--muted); }
+
+    /* ===== HOW IT WORKS ===== */
+    .how-section {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: clamp(3rem, 8vw, 8rem);
+      padding: 7rem clamp(1.5rem, 5vw, 4rem);
+      border-bottom: 1px solid var(--line);
+    }
+    .eyebrow { font-family: var(--mono-font); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 1rem; }
+    .how-section h2 { font-family: var(--ui-font); font-size: clamp(3rem, 7vw, 5.5rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; color: var(--text); margin-bottom: 0; }
+    .how-section > div:last-child { align-self: end; }
+    .how-section > div:last-child p { font-size: clamp(1.2rem, 2.5vw, 1.8rem); line-height: 1.45; max-width: 500px; color: var(--muted); }
+    .outline-button {
+      background: transparent;
+      border: 2px solid var(--text);
+      color: var(--text);
+      min-height: 50px;
+      padding: 0.875rem 1.5rem;
+      font-family: var(--ui-font);
+      font-weight: 600;
+      font-size: 0.9rem;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+    .outline-button:hover { background: var(--text); color: var(--bg); }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 1.5rem;
+      align-items: center;
+      padding: 2.5rem clamp(1.5rem, 5vw, 4rem);
+      border-top: 1px solid var(--line);
+    }
+    .footer-brand { font-family: var(--display-font); font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; letter-spacing: -0.06em; }
+    .footer-brand span { color: var(--signal); }
+    .footer p { margin: 0; font-family: var(--mono-font); font-size: 0.7rem; letter-spacing: 0.1em; color: var(--muted); }
+    .footer button { font-family: var(--mono-font); font-size: 0.75rem; font-weight: 600; color: var(--muted); transition: color 0.2s; }
+    .footer button:hover { color: var(--signal); }
+
+    /* ===== REDUCED MOTION ===== */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+      .scroll-indicator { animation: none; }
+      .wordmark h1:hover { transform: none; }
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1100px) {
+      .computer { width: min(65vw, 680px); }
+      .stage-caption { width: 150px; }
+      .controller { width: 160px; }
+      .how-section { gap: 4rem; }
+    }
+    @media (max-width: 850px) {
+      .nav { height: 64px; padding: 0 1.25rem; gap: 1rem; }
+      .nav-links { gap: 1.5rem; }
+      .nav-links button { font-size: 0.65rem; }
+      .nav-brand { font-size: 1rem; }
+      .brand-mark { width: 30px; height: 30px; font-size: 1rem; }
+      .cta-button { padding: 0.6rem 1rem; font-size: 0.8rem; }
+      .hero { padding-top: 64px; min-height: calc(100svh - 64px); }
+      .stage-caption { display: none; }
+      .computer { width: min(80vw, 600px); }
+      .controller { width: 100%; bottom: 2rem; grid-template-columns: 1fr 1.5fr auto; align-items: center; gap: 1rem; }
+      .play-status #walkthrough-time { display: none; }
+      .skip-button { padding: 0; }
+      .work-section h2 { letter-spacing: -0.03em; }
+    }
+    @media (max-width: 620px) {
+      .nav { height: auto; min-height: 60px; flex-wrap: wrap; padding: 0.75rem 1rem; gap: 0.5rem; }
+      .nav-links { order: 3; width: 100%; justify-content: center; border-top: 1px solid var(--line); padding-top: 0.5rem; gap: 1.5rem; }
+      .nav-brand { font-size: 0.9rem; }
+      .brand-mark { width: 26px; height: 26px; font-size: 0.85rem; }
+      .nav-actions { margin-left: auto; gap: 0.5rem; }
+      .cta-button { padding: 0 0.75rem; gap: 0.25rem; font-size: 0.75rem; min-height: 36px; }
+      .theme-toggle { width: 36px; height: 36px; font-size: 1rem; }
+      .hero { padding: 0 1rem 2rem; min-height: calc(100svh - 90px); }
+      .hero-header { font-size: 0.6rem; gap: 1rem; padding: 1rem 0; }
+      .hero-header span:nth-child(2) { display: none; }
+      .wordmark { margin: 3vh auto 1rem; }
+      .wordmark h1 { font-size: clamp(3.5rem, 16vw, 7rem); margin-bottom: 1rem; }
+      .wordmark p { font-size: 1.1rem; }
+      .stage { min-height: 40vh; padding-bottom: 4rem; }
+      .computer { width: 90vw; }
+      .monitor { padding: 6px 10px 8px; border-radius: 16px; }
+      .monitor-top, .monitor-bottom { font-size: 0.55rem; min-height: 18px; }
+      .monitor-bezel { padding: 8px; border-radius: 10px; border-width: 2px; }
+      .monitor-screen { border-radius: 6px; }
+      .monitor-bottom { margin-top: 4px; }
+      .monitor-power { width: 26px; height: 26px; font-size: 0.9rem; }
+      .computer-neck { height: 14px; }
+      .computer-base { height: 7px; }
+      .keyboard { height: 52px; margin-top: 12px; padding: 5px; }
+      .keys { gap: 2px; grid-auto-rows: 10px; }
+      .keys kbd { height: 10px; font-size: 4px; }
+      .mouse { height: 46px; right: -6%; }
+      .controller { bottom: 1.5rem; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+      .walkthrough-track { grid-row: 2; grid-column: 1 / -1; }
+      .skip-button { font-size: 0.7rem; }
+      .play-status { font-size: 0.6rem; }
+      .scroll-indicator { font-size: 0.55rem; bottom: 1.5rem; }
+      .work-section { padding: 3rem 1.25rem 5rem; }
+      .work-header { font-size: 0.55rem; padding-bottom: 1.5rem; }
+      .work-section h2 { font-size: clamp(3.5rem, 14vw, 6rem); margin: 2rem 0 1.5rem; }
+      .work-intro { flex-direction: column; align-items: stretch; padding-bottom: 2rem; }
+      .work-role { grid-template-columns: 8% 1fr 12% 5%; gap: 0.5rem; padding: 1.25rem 0; }
+      .work-role small { font-size: 0.85rem; line-height: 1.4; }
+      .work-role-icon { font-size: 1.5rem; }
+      .work-role-arrow { font-size: 1.1rem; }
+      .how-section { grid-template-columns: 1fr; gap: 2rem; padding: 4rem 1.25rem; }
+      .how-section > div:last-child p { font-size: 1.1rem; }
+      .footer { padding: 1.5rem 1rem; flex-wrap: wrap; }
+      .footer p { order: 3; width: 100%; font-size: 0.6rem; }
+    }
+  </style>
+  <link rel="stylesheet" href="public.css">
+  <link rel="stylesheet" href="brand.css">
+  <script src="logo.js" defer></script>
+</head>
+<body>
+  <!-- Scroll indicator -->
+  <div class="scroll-indicator" aria-hidden="true">
+    <span>SCROLL</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+  </div>
+
+  <!-- Navigation -->
+  <header class="nav" role="banner">
+    <a href="index.html" class="nav-brand" aria-label="Unvague home">
+      <unvague-logo></unvague-logo>
+    </a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="index.html" aria-current="page">Home</a>
+      <a href="about.html">About</a>
+      <a href="work.html">Work</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme" title="Toggle theme">☀</button>
+      <a class="auth-nav-link" href="login.html">Log in</a>
+      <a class="cta-button" href="login.html?mode=signup">Sign up</a>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-header">
+        <span>UNVAGUE / 01</span>
+        <span>From confusion to clarity</span>
+        <div class="hero-header live-indicator">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>SYSTEM ONLINE</span>
+        </div>
+      </div>
+
+      <div class="wordmark">
+        <h1 data-decode aria-label="UNVAGUE">UNVAGUE</h1>
+        <p data-decode aria-label="Making unclear requests CLEAR">Making unclear requests CLEAR</p>
+      </div>
+
+      <div class="stage">
+        <div class="stage-caption">
+          <span>01 / The experience</span>
+          <span>A workspace for both sides of the brief.</span>
+        </div>
+
+        <div class="computer">
+          <div class="monitor">
+            <div class="monitor-top">
+              <span>U<span>.</span> / CLARITY TERMINAL</span>
+              <span class="monitor-light" aria-hidden="true"></span>
+            </div>
+            <div class="monitor-bezel">
+              <div class="monitor-screen">
+                <div class="screen-content">
+                  <h2 class="screen-title">From vague idea to clear brief</h2>
+                  <p class="screen-subtitle">Shape scope, budget, deliverables &amp; questions in one editable brief</p>
+                  <div class="screen-features">
+                    <span class="feature-chip">Project brief</span>
+                    <span class="feature-chip">Find freelancers</span>
+                    <span class="feature-chip">Track progress</span>
+                    <span class="feature-chip">Get paid</span>
+                  </div>
+                </div>
+                <div class="screen-scanlines" aria-hidden="true"></div>
+              </div>
+            </div>
+            <div class="monitor-bottom">
+              <span class="vent-grille" aria-hidden="true"></span>
+              <div class="monitor-badge">UNV / <strong>01</strong></div>
+              <button class="monitor-power" aria-label="Pause or play experience" title="Pause or play experience">⏯</button>
+            </div>
+          </div>
+          <div class="computer-neck"></div>
+          <div class="computer-base"></div>
+          <div class="keyboard" aria-hidden="true">
+            <div class="keys">
+              <kbd>ESC</kbd><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd><kbd>5</kbd><kbd>6</kbd><kbd>7</kbd><kbd>8</kbd><kbd>9</kbd><kbd>0</kbd><kbd>DEL</kbd>
+              <kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd><kbd>T</kbd><kbd>Y</kbd><kbd>U</kbd><kbd>I</kbd><kbd>O</kbd><kbd>P</kbd><kbd>[</kbd><kbd>]</kbd>
+              <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd><kbd>G</kbd><kbd>H</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd><kbd>;</kbd><kbd>'</kbd>
+              <kbd class="space-key"></kbd>
+            </div>
+          </div>
+          <div class="mouse" aria-hidden="true"></div>
+        </div>
+
+        <div class="controller">
+          <div class="play-status">
+            <span class="playing-dot" aria-hidden="true"></span>
+            <span id="walkthrough-label">Freelancer experience</span>
+            <span id="walkthrough-time">00:00</span>
+          </div>
+          <div class="walkthrough-track"><i id="walkthrough-progress"></i></div>
+          <a class="skip-button" href="workspace.html?role=client">Skip to workspace →</a>
+        </div>
+      </div>
+
+      <a class="scroll-hint" href="work.html" aria-label="Explore work">
+        <span>SCROLL TO EXPLORE</span>
+        <span>↓</span>
+      </a>
+    </section>
+
+    <!-- Work Section -->
+    <section class="work-section" id="work">
+      <div class="work-header">
+        <span>01 — THE WORK</span>
+        <span>IDEA / BRIEF / BUILD</span>
+      </div>
+      <h2>Let's work.<span>+</span></h2>
+      <div class="work-intro">
+        <p>From an idea that is hard to explain to a project everyone can understand.</p>
+        <a class="primary-button" href="login.html?mode=signup&role=client">Start your brief <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="work-roles">
+        <a class="work-role" href="login.html?mode=signup&role=client">
+          <span class="work-role-number">01</span>
+          <span><strong>Client</strong><small>Shape an idea into a clear brief.</small></span>
+          <span class="work-role-icon">✳</span>
+          <span class="work-role-arrow">→</span>
+        </a>
+        <a class="work-role" href="login.html?mode=signup&role=freelancer">
+          <span class="work-role-number">02</span>
+          <span><strong>Freelancer</strong><small>Receive clear briefs and deliver work.</small></span>
+          <span class="work-role-icon">◈</span>
+          <span class="work-role-arrow">→</span>
+        </a>
+        <a class="work-role" href="login.html?role=admin">
+          <span class="work-role-number">03</span>
+          <span><strong>Admin</strong><small>Oversee requests and the workspace.</small></span>
+          <span class="work-role-icon">⌘</span>
+          <span class="work-role-arrow">→</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="how-section" id="about">
+      <div>
+        <p class="eyebrow">GOOD WORK STARTS WITH CLARITY</p>
+        <h2>Less guessing.<br>More making.</h2>
+      </div>
+      <div>
+        <p>Bring a rough idea. Shape a shared brief. Find the right skills and keep the entire project moving in one place.</p>
+        <a class="outline-button" href="about.html">About UNVAGUE →</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer" role="contentinfo">
+    <unvague-logo></unvague-logo>
+    <p>Making unclear requests CLEAR</p>
+    <a href="index.html">Back to home ↑</a>
+  </footer>
+
+  <script>
+    (() => {
+      // ===== THEME TOGGLE =====
+      const themeToggle = document.getElementById('theme-toggle');
+      const html = document.documentElement;
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const stored = localStorage.getItem('theme');
+      let isDark = stored ? stored === 'dark' : prefersDark;
+
+      function applyTheme() {
+        html.classList.toggle('dark', isDark);
+        themeToggle.textContent = isDark ? '☀' : '☾';
+      }
+      applyTheme();
+
+      themeToggle.addEventListener('click', () => {
+        isDark = !isDark;
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        applyTheme();
+      });
+
+      // ===== SCRAMBLE EFFECT FOR WORDMARK =====
+      const glyphs = '#$%&*+/<=>?@0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      function scramble(element) {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const text = element.textContent;
+        const start = performance.now();
+        function tick(now) {
+          if (!element.isConnected) return;
+          const fraction = Math.min(1, (now - start) / 1200);
+          const fixed = Math.floor(text.length * fraction);
+          element.textContent = [...text].map((char, i) =>
+            i < fixed || /\s/.test(char) ? char : glyphs[Math.floor(Math.random() * glyphs.length)]
+          ).join('');
+          if (fraction < 1) setTimeout(() => requestAnimationFrame(tick), 40);
+          else element.textContent = text;
+        }
+        requestAnimationFrame(tick);
+      }
+
+      // Initialize scramble on wordmark elements
+      document.querySelectorAll('[data-decode]').forEach(scramble);
+
+      // ===== 3D TILT ON WORDMARK HOVER =====
+      const wordmark = document.querySelector('.wordmark h1');
+      if (wordmark && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        let rafId = null;
+        wordmark.addEventListener('mousemove', (e) => {
+          const rect = wordmark.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const centerX = rect.width / 2;
+          const centerY = rect.height / 2;
+          const rotateX = ((y - centerY) / centerY) * 12;
+          const rotateY = ((centerX - x) / centerX) * 12;
+          wordmark.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.01)`;
+        });
+        wordmark.addEventListener('mouseleave', () => {
+          wordmark.style.transform = '';
+          wordmark.style.transition = 'transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)';
+          clearTimeout(rafId);
+          rafId = setTimeout(() => { wordmark.style.transition = ''; }, 400);
+        });
+      }
+
+      const indicator = document.querySelector('.scroll-indicator');
+      window.addEventListener('scroll', () => {
+        indicator.hidden = window.scrollY > 100;
+      }, { passive: true });
+
+      // ===== CONTROLLER PLAY/PAUSE =====
+      const monitorPower = document.querySelector('.monitor-power');
+      let isPlaying = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function updatePlayback() {
+        monitorPower.textContent = isPlaying ? 'Ⅱ' : '▶';
+        monitorPower.title = isPlaying ? 'Pause walkthrough' : 'Play walkthrough';
+        monitorPower.setAttribute('aria-label', monitorPower.title);
+        document.querySelector('.stage').classList.toggle('paused', !isPlaying);
+      }
+      updatePlayback();
+      monitorPower?.addEventListener('click', () => {
+        cancelAnimationFrame(frameId);
+        isPlaying = !isPlaying;
+        updatePlayback();
+        if (isPlaying) { lastTick = performance.now(); frameId = requestAnimationFrame(animateProgress); }
+      });
+
+      // ===== PROGRESS BAR ANIMATION =====
+      const progressBar = document.getElementById('walkthrough-progress');
+      const walkthroughLabel = document.getElementById('walkthrough-label');
+      const walkthroughTime = document.getElementById('walkthrough-time');
+      const phases = [
+        'Freelancer experience', 'Client experience', 'Admin experience',
+        'Project brief', 'Find freelancer', 'Track progress'
+      ];
+      let frameId;
+      let lastTick = performance.now();
+      let phaseIndex = 0;
+      let progress = 0;
+      function animateProgress(now) {
+        if (!isPlaying) return;
+        progress += Math.min(250, now - lastTick) / 100;
+        lastTick = now;
+        if (progressBar) progressBar.style.width = `${Math.min(100, progress)}%`;
+        if (progress >= 100) {
+          progress = 0;
+          phaseIndex = (phaseIndex + 1) % phases.length;
+          if (walkthroughLabel) walkthroughLabel.textContent = phases[phaseIndex];
+        }
+        if (walkthroughTime) {
+          const mins = 0;
+          const secs = phaseIndex * 10 + Math.floor(progress / 10);
+          walkthroughTime.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+        frameId = requestAnimationFrame(animateProgress);
+      }
+      if (isPlaying) frameId = requestAnimationFrame(animateProgress);
+
+      console.log('Unvague landing page loaded — theme:', isDark ? 'dark' : 'light');
+    })();
+  </script>
+</body>
+</html>

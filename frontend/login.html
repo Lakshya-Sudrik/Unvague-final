@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F9D877">
+  <meta name="description" content="Log in to Unvague - Choose your workspace.">
+  <meta property="og:title" content="Log in — Unvague">
+  <meta property="og:description" content="Choose your workspace and start turning ideas into clear briefs.">
+  <meta property="og:type" content="website">
+  <title>Log in — Unvague</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <style>
+    :root { --display-font: "Syne", "Arial Black", "Franklin Gothic Heavy", sans-serif; --ui-font: "Space Grotesk", "Segoe UI", Arial, sans-serif; --mono-font: "Consolas", "Monospace", monospace; --signal: #ff6b35; }
+    .nav { position: fixed; top: 0; left: 0; right: 0; height: 72px; display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(1.5rem, 5vw, 4rem); z-index: 1000; background: linear-gradient(180deg, var(--surface) 0%, transparent 100%); backdrop-filter: blur(20px); border-bottom: 1px solid var(--line); }
+    .nav-brand { display: flex; align-items: center; gap: 0.75rem; font-family: var(--display-font); font-size: clamp(1.1rem, 2.5vw, 1.4rem); font-weight: 800; letter-spacing: -0.04em; color: var(--text); }
+    .brand-mark { display: grid; place-items: center; width: 36px; height: 36px; background: linear-gradient(135deg, var(--accent), var(--signal)); color: var(--surface); font-size: 1.1rem; font-weight: 900; border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,0.15); }
+    .nav-links { display: flex; gap: clamp(1.5rem, 3vw, 3rem); }
+    .nav-links a { font-family: var(--mono-font); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding: 0.5rem 0; position: relative; transition: color 0.2s ease; }
+    .nav-links a::after { content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--accent), var(--signal)); transform: scaleX(0); transform-origin: left; transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .nav-links a:hover { color: var(--text); } .nav-links a:hover::after { transform: scaleX(1); }
+    .nav-actions { display: flex; align-items: center; gap: 1rem; }
+    .theme-toggle { width: 44px; height: 44px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--text); font-size: 1.1rem; transition: all 0.2s ease; }
+    .theme-toggle:hover { background: var(--accent); border-color: var(--accent); color: var(--surface); transform: scale(1.05); }
+    .cta-button { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.875rem 1.5rem; background: linear-gradient(135deg, var(--accent), var(--signal)); color: var(--surface); font-family: var(--ui-font); font-weight: 600; font-size: 0.875rem; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); transition: all 0.2s ease; white-space: nowrap; }
+    .cta-button:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.2); }
+
+    body { display: flex; align-items: center; justify-content: center; padding: 2rem; min-height: 100vh; }
+    .login-container { width: 100%; max-width: 480px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 3rem 2.5rem; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+    .login-container::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--accent), var(--signal)); }
+
+    .login-header { text-align: center; margin-bottom: 2rem; }
+    .login-header .eyebrow { font-family: var(--mono-font); font-size: 0.65rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); margin-bottom: 1rem; }
+    .login-header h1 { font-size: clamp(2rem, 5vw, 2.5rem); font-weight: 800; letter-spacing: -0.02em; color: var(--text); margin-bottom: 0.5rem; }
+    .login-header p { font-size: 1rem; color: var(--muted); margin: 0; }
+
+    .auth-language { display: flex; justify-content: flex-end; margin-bottom: 1.5rem; }
+    .auth-language select { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 0.5rem 1rem; font-family: var(--ui-font); font-size: 0.8rem; color: var(--text); cursor: pointer; }
+    .auth-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; padding: 0.35rem; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; margin-bottom: 1.5rem; }
+    .auth-switch button { border: 0; border-radius: 6px; background: transparent; color: var(--text); font: 600 0.9rem var(--ui-font); padding: 0.8rem; cursor: pointer; }
+    .auth-switch button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
+    .auth-switch button:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+    .signup-mode { align-items: flex-start; padding-top: 100px; }
+    .signup-mode .auth-roles { grid-template-columns: repeat(2, 1fr); }
+
+    .auth-roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; border: 1px solid var(--line); border-radius: 8px; padding: 0.5rem; margin-bottom: 2rem; position: relative; background: var(--bg); }
+    .auth-roles label { position: relative; cursor: pointer; }
+    .auth-roles input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .auth-roles span { display: block; text-align: center; padding: 0.875rem 0.5rem; color: var(--text); border-radius: 6px; font-size: 0.85rem; font-weight: 600; transition: all 0.2s ease; }
+    .auth-roles input:checked + span { background: var(--accent); color: var(--surface); }
+    .auth-roles input:focus-visible + span { outline: 2px solid var(--signal); outline-offset: 2px; }
+
+    [hidden] { display:none !important; }
+    .auth-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+    .auth-fields label { display: grid; gap: 0.5rem; font-family: var(--ui-font); font-size: 0.8rem; font-weight: 500; color: var(--text); }
+    .auth-fields input { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 0.875rem 1rem; font-family: var(--ui-font); font-size: 0.9rem; color: var(--text); transition: all 0.2s ease; }
+    .auth-fields input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent)33; }
+    .auth-fields input::placeholder { color: var(--muted); opacity: 0.6; }
+    .auth-fields .full-width { grid-column: 1 / -1; }
+
+    .auth-submit { width: 100%; color: var(--bg); background: linear-gradient(135deg, var(--accent), var(--signal)); border: none; border-radius: 8px; padding: 1rem 1.5rem; min-height: 52px; display: inline-flex; justify-content: center; align-items: center; gap: 0.5rem; font-family: var(--ui-font); font-weight: 600; font-size: 0.95rem; transition: all 0.2s ease; box-shadow: 0 4px 20px rgba(0,0,0,0.15); margin-bottom: 1.5rem; }
+    .auth-submit:hover { background: linear-gradient(135deg, var(--signal), var(--accent)); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.2); }
+
+    .auth-note { text-align: center; font-size: 0.8rem; color: var(--muted); margin-bottom: 1.5rem; }
+
+    .auth-demo { display: block; width: 100%; text-align: center; padding: 1rem 0; border-top: 1px solid var(--line); font-family: var(--mono-font); font-size: 0.75rem; font-weight: 600; color: var(--muted); transition: color 0.2s; }
+    .auth-demo:hover { color: var(--signal); }
+
+    .login-back { display: block; text-align: center; margin-top: 1.5rem; font-family: var(--mono-font); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); transition: color 0.2s; }
+    .login-back:hover { color: var(--signal); }
+
+    @media (max-width: 520px) { .login-container { padding: 2rem 1.5rem; margin: 1rem; } .auth-fields { grid-template-columns: 1fr; } .auth-roles span { font-size: 0.75rem; padding: 0.75rem 0.25rem; } .login-header h1 { font-size: 1.75rem; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; scroll-behavior: auto !important; transition-duration: 0.01ms !important; } }
+  </style>
+  <link rel="stylesheet" href="public.css">
+  <link rel="stylesheet" href="brand.css">
+  <script src="logo.js" defer></script>
+  <script src="api.js"></script>
+</head>
+<body>
+  <header class="nav" role="banner">
+    <a class="nav-brand" href="index.html" aria-label="Unvague home">
+      <unvague-logo></unvague-logo>
+    </a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="work.html">Work</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme" title="Toggle theme">☀</button>
+      <a class="cta-button" href="#auth-form">Log in <span aria-hidden="true">→</span></a>
+    </div>
+  </header>
+
+  <div class="login-container" aria-labelledby="login-title">
+    <header class="login-header">
+      <p class="eyebrow">UNVAGUE / ACCOUNT</p>
+      <h1 id="login-title">Log in</h1>
+      <p>Choose your workspace</p>
+    </header>
+
+    <div class="auth-language">
+      <label for="language-select">Workspace language</label>
+      <select id="language-select" aria-label="Language">
+        <option value="en" selected>English</option>
+        <option value="hi">हिन्दी</option>
+        <option value="gu">ગુજરાતી</option>
+        <option value="mr">मराठी</option>
+      </select>
+    </div>
+
+    <div class="auth-switch" aria-label="Account access" hidden>
+      <button type="button" id="login-mode" aria-pressed="true">Log in</button>
+      <button type="button" id="signup-mode" aria-pressed="false">Sign up</button>
+    </div>
+
+    <form id="auth-form">
+      <div class="auth-roles">
+        <label>
+          <input type="radio" name="role" value="client" checked>
+          <span>Client</span>
+        </label>
+        <label>
+          <input type="radio" name="role" value="freelancer">
+          <span>Freelancer</span>
+        </label>
+        <label id="admin-role">
+          <input type="radio" name="role" value="admin">
+          <span>Admin</span>
+        </label>
+      </div>
+
+      <div class="auth-fields" id="cloud-fields" hidden>
+        <label class="full-width" id="signup-name" hidden>Full name <input name="name" type="text" autocomplete="name" maxlength="100" disabled></label>
+        <label class="full-width">Email <input name="email" type="email" autocomplete="email"></label>
+        <label class="full-width">Password <input name="password" type="password" autocomplete="current-password"></label>
+        <label class="full-width" id="signup-confirm" hidden>Confirm password <input name="confirmPassword" type="password" autocomplete="new-password" disabled></label>
+      </div>
+      <button type="submit" class="auth-submit">Enter workspace <span aria-hidden="true">→</span></button>
+
+      <p class="auth-note">Connecting to the backend...</p>
+    </form>
+
+    <button type="button" class="auth-demo" id="demo-client">Continue as demo client →</button>
+
+    <button type="button" class="auth-demo" id="demo-freelancer-2">Continue as second demo freelancer</button>
+    <a class="login-back" href="index.html">Back to home ↑</a>
+  </div>
+
+  <script>
+    (() => {
+      const themeToggle = document.getElementById('theme-toggle');
+      const html = document.documentElement;
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const stored = localStorage.getItem('theme');
+      let isDark = stored ? stored === 'dark' : prefersDark;
+      html.classList.toggle('dark', isDark);
+      themeToggle.textContent = isDark ? '☀' : '☾';
+
+      themeToggle.addEventListener('click', () => {
+        isDark = !isDark;
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        html.classList.toggle('dark', isDark);
+        themeToggle.textContent = isDark ? '☀' : '☾';
+      });
+
+      const language = document.getElementById('language-select');
+      language.value = localStorage.getItem('workspaceLanguage') || 'en';
+      language.addEventListener('change', () => localStorage.setItem('workspaceLanguage', language.value));
+
+      // Pre-fill role from URL param
+      const params = new URLSearchParams(window.location.search);
+      const roleParam = params.get('role');
+      if (['client', 'freelancer', 'admin'].includes(roleParam)) {
+        const radio = document.querySelector(`input[name="role"][value="${roleParam}"]`);
+        if (radio) radio.checked = true;
+      }
+
+      const form = document.getElementById('auth-form');
+      const note = document.querySelector('.auth-note');
+      note.setAttribute('role', 'status');
+      note.textContent = 'Connecting to the backend...';
+      const submit = form.querySelector('[type=submit]');
+      const buttons = [document.getElementById('demo-client'), document.getElementById('demo-freelancer-2')];
+      const switcher = document.querySelector('.auth-switch');
+      const modeButtons = [document.getElementById('login-mode'), document.getElementById('signup-mode')];
+      const adminRole = document.getElementById('admin-role');
+      const nameField = document.getElementById('signup-name');
+      const confirmField = document.getElementById('signup-confirm');
+      const password = form.elements.password;
+      let signup = false;
+      function setMode(create) {
+        signup = create;
+        document.body.classList.toggle('signup-mode', create);
+        document.getElementById('login-title').textContent = create ? 'Create an account' : 'Log in';
+        document.querySelector('.login-header p').textContent = create ? 'Choose your workspace and get started' : 'Welcome back to Unvague';
+        document.title = create ? 'Sign up — Unvague' : 'Log in — Unvague';
+        modeButtons[0].setAttribute('aria-pressed', String(!create));
+        modeButtons[1].setAttribute('aria-pressed', String(create));
+        form.querySelector('.auth-roles').hidden = !create;
+        adminRole.hidden = create;
+        adminRole.querySelector('input').disabled = create;
+        if (create && form.elements.role.value === 'admin') form.querySelector('[name="role"][value="client"]').checked = true;
+        for (const field of [nameField, confirmField]) {
+          field.hidden = !create;
+          const input = field.querySelector('input');
+          input.disabled = !create;
+          input.required = create;
+        }
+        password.autocomplete = create ? 'new-password' : 'current-password';
+        if (create) password.minLength = 8;
+        else password.removeAttribute('minlength');
+        submit.textContent = create ? 'Create account →' : 'Enter workspace →';
+        note.textContent = create ? 'Use a password of at least 8 characters. Verify your email before signing in.' : 'Sign in with your verified Supabase account.';
+      }
+      const ready = UnvagueAPI.settings().then(({storage}) => {
+        const cloud = storage === 'supabase';
+        document.getElementById('cloud-fields').hidden = !cloud;
+        form.querySelector('.auth-roles').hidden = cloud;
+        form.elements.email.required = cloud;
+        form.elements.password.required = cloud;
+        form.elements.email.disabled = !cloud;
+        form.elements.password.disabled = !cloud;
+        buttons.forEach(button => button.hidden = cloud);
+        switcher.hidden = !cloud;
+        if (cloud) {
+          setMode(params.get('mode') === 'signup');
+          const fragment = new URLSearchParams(location.hash.slice(1));
+          if (fragment.has('access_token') || fragment.has('error')) {
+            history.replaceState(null, '', location.pathname + location.search);
+            setMode(false);
+            note.textContent = fragment.has('error') ? (fragment.get('error_description') || 'Email verification failed. Please try again.') : 'Email verification completed. Log in to continue.';
+          }
+        } else note.textContent = 'Choose a local demo identity. Workspace records are saved by the backend.';
+        return storage;
+      }).catch(error => { note.textContent = error.message; submit.disabled = true; buttons.forEach(button => button.disabled = true); });
+      modeButtons[0].addEventListener('click', () => setMode(false));
+      modeButtons[1].addEventListener('click', () => setMode(true));
+      async function enter(role, credentials) {
+        submit.disabled = true;
+        try {
+          await UnvagueAPI.enter(role, credentials);
+          window.location.href = 'workspace.html';
+        } catch (error) { note.textContent = error.message; submit.disabled = false; }
+      }
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        const storage = await ready;
+        if (!storage) return;
+        const data = Object.fromEntries(new FormData(form));
+        if (storage === 'supabase' && signup) {
+          if (data.password !== data.confirmPassword) { note.textContent = 'Passwords do not match.'; return; }
+          if (!data.name.trim()) { note.textContent = 'Enter your full name.'; return; }
+          submit.disabled = true;
+          modeButtons.forEach(button => button.disabled = true);
+          try {
+            const result = await UnvagueAPI.signUp({ email: data.email.trim(), password: data.password, name: data.name.trim(), role: data.role });
+            setMode(false);
+            password.value = '';
+            form.elements.confirmPassword.value = '';
+            note.textContent = result.verificationRequired ? 'Check your email for the confirmation link. After verifying, return here to log in.' : 'Account created. Log in to continue.';
+          } catch (error) { note.textContent = error.message; }
+          finally { submit.disabled = false; modeButtons.forEach(button => button.disabled = false); }
+          return;
+        }
+        await enter(data.role, storage === 'supabase' ? {email:data.email, password:data.password} : undefined);
+      });
+      buttons[0].addEventListener('click', async () => { if (await ready === 'local') await enter('client'); });
+      buttons[1].addEventListener('click', async () => { if (await ready === 'local') await enter('freelancer-2'); });
+    })();
+  </script>
+</body>
+</html>

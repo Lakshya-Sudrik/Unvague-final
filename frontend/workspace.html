@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F9D877">
+  <meta name="description" content="Turn a half-formed idea into a clear project plan with Unvague.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap" rel="stylesheet">
+  <meta property="og:title" content="Unvague — From an idea to real work">
+  <meta property="og:description" content="Shape a clear project brief, find the right collaborator and make the work real.">
+  <meta property="og:type" content="website">
+  <title>Unvague — From an idea to real work</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./i18n.js" defer></script>
+  <link rel="stylesheet" href="brand.css">
+  <script src="logo.js" defer></script>
+</head>
+<body class="dark-mode">
+  <div id="app" aria-live="polite"></div>
+  <script src="./api.js" defer></script>
+  <script src="./app.js" defer></script>
+  <script>
+    (() => {
+      // Sync theme from landing pages
+      const storedTheme = localStorage.getItem('theme');
+      if (storedTheme) {
+        document.documentElement.classList.toggle('dark', storedTheme === 'dark');
+        document.body.classList.toggle('dark-mode', storedTheme === 'dark');
+      }
+    })();
+  </script>
+</body>
+</html>

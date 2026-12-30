@@ -1,0 +1,123 @@
+/* Shared styles for the public site */
+html:root {
+  --bg:#f9d877; --surface:#fff8e7; --text:#48204f; --muted:#633660;
+  --accent:#632666; --signal:#942947; --edge:#784070; --line:#b08998;
+  --ink:var(--text); --paper:var(--bg); color-scheme:light;
+}
+html:root.dark {
+  --bg:#474c80; --surface:#343860; --text:#fffbea; --muted:#eceaff;
+  --accent:#ffe5a1; --signal:#ffce99; --edge:#cccaf6; --line:#878dbd; color-scheme:dark;
+}
+html { scroll-padding-top:8rem; }
+body { background:var(--bg); color:var(--text); font:500 1rem/1.55 var(--ui-font); }
+a { text-decoration:none; color:inherit; }
+p, .work-role small, .step-content p, .feature-card p, .about-statement p { font-weight:500; line-height:1.55; }
+body .eyebrow { display:block; }
+body :is(.eyebrow,.step-number,.hero-header,.stage-caption,.stage-caption span:last-child,.play-status,.monitor-top,.monitor-badge,.work-header,.work-role-number,.footer p,.scroll-indicator,.auth-note,.auth-fields label) {
+  font-size:.875rem; font-weight:600; line-height:1.45; letter-spacing:.035em; opacity:1;
+}
+body :is(.play-status #walkthrough-time,.work-role-icon,.step-icon,.step-number,.screen-subtitle) { opacity:1; }
+body .nav { position:sticky; top:0; width:100%; background:var(--surface); gap:1rem; padding: .75rem 4vw; height:auto; min-height:72px; }
+.nav-links { gap:.5rem; }
+.nav-links a::after { display:none; }
+body :is(button,a,.auth-roles span,select) {
+  border:1.5px solid var(--edge); border-radius:.55rem; font-weight:650;
+  cursor:pointer; text-decoration:none;
+}
+body :is(.nav-links a,.footer a,.login-back,.skip-button,.scroll-hint,.auth-demo,.outline-button,.theme-toggle,.auth-roles span) {
+  background:var(--surface); color:var(--text); font-size:.9375rem;
+  padding:.65rem 1rem; letter-spacing:.015em; line-height:1.35; text-align:center;
+}
+body .nav-brand { padding:.25rem .55rem; color:var(--text); gap:.5rem; }
+body .theme-toggle { padding:0; width:42px; height:42px; font-size:1.25rem; }
+body :is(.nav-links a[aria-current],.cta-button,.primary-button,.auth-submit,.brand-mark,.auth-roles input:checked + span) {
+  background:var(--accent); color:var(--surface); border-color:var(--accent);
+}
+body :is(.cta-button,.primary-button,.auth-submit,.outline-button) { font-size:1rem; padding:.75rem 1.15rem; }
+body :is(a,button):hover { background:var(--text); color:var(--surface); border-color:var(--text); }
+body :is(a,button):focus-visible,body .auth-fields input:focus-visible,select:focus-visible,.auth-roles input:focus-visible + span { outline:3px solid var(--signal); outline-offset:3px; }
+body .hero,body .page-header,body main:first-of-type > .work-section:first-child { padding-top:2.5rem; }
+body .hero { min-height:auto; }
+body .hero-header { flex-wrap:wrap; gap:.6rem; }
+body .hero-header.live-indicator { padding:0; margin:0; }
+body .wordmark h1 { font-size:min(10.5vw,8rem); }
+body .stage { display:grid; grid-template-columns:1fr minmax(0,2.7fr) 1fr; gap:1.5rem; align-items:end; padding-bottom:2rem; }
+body .stage-caption,body .controller { position:static; width:auto; min-width:0; margin-bottom:1.5rem; }
+body .computer { width:100%; max-width:720px; }
+body .monitor-screen { aspect-ratio:auto; background:var(--text); }
+body .screen-content { position:relative; padding:clamp(1rem,3vw,2.5rem); gap:1rem; color:var(--surface); }
+body .screen-title { font-size:clamp(1.45rem,3vw,3rem); }
+body .screen-subtitle { max-width:100%; margin:0; font-size:1rem; }
+body .screen-features { margin:0; gap:.5rem; }
+body .feature-chip { font-size:.875rem; font-weight:600; padding:.4rem .7rem; background:transparent; border-color:currentColor; }
+body .monitor-power { background:var(--surface); color:var(--text); width:38px; height:38px; }
+body .paused .monitor-light { animation-play-state:paused; }
+@media (prefers-reduced-motion: reduce) { body .computer { animation:none; } }
+body .scroll-hint { position:static; transform:none; align-self:center; display:inline-flex; gap:.6rem; }
+body .scroll-indicator[hidden] { display:none; }
+body .work-roles { display:grid; gap:.9rem; border:0; }
+body .work-role,body .work-role:hover { padding:1.4rem; grid-template-columns:auto minmax(0,1fr) auto auto; gap:1.25rem; background:var(--surface); color:var(--text); }
+body .work-role:hover { background:var(--bg); box-shadow:0 0 0 1px var(--edge); }
+body .work-role strong { font-size:clamp(1.35rem,3vw,2.5rem); }
+body .work-role small { font-size:1rem; }
+body .work-intro, body .footer { flex-wrap:wrap; gap:1.2rem; }
+body .footer p { color:var(--muted); }
+body:has(.login-container) { display:block; padding:0 0 2rem; }
+body .login-container { width:min(560px,94%); margin:2rem auto; padding:clamp(1rem,4vw,2.5rem); }
+.auth-language { align-items:center; gap:.75rem; flex-wrap:wrap; }
+body .auth-language select,body .auth-fields input { font-size:1rem; font-weight:500; min-width:0; width:100%; border:1.5px solid var(--edge); background:var(--surface); }
+body .auth-language select { width:auto; }
+body .auth-fields label { min-width:0; }
+body .auth-fields input::placeholder { opacity:1; color:var(--muted); }
+body .auth-roles span { padding:.75rem .35rem; }
+body .auth-roles input:checked + span { color:var(--surface); }
+@media(max-width:1000px) {
+  body .stage { grid-template-columns:minmax(0,1fr); justify-items:center; }
+  body .controller { width:min(100%,600px); grid-template-columns:1fr; margin:0; }
+  body .stage-caption,body .scroll-indicator { display:none; }
+  body .nav { flex-wrap:wrap; gap:.6rem; }
+  body .nav-links { order:3; display:flex; width:100%; justify-content:center; gap:.6rem; padding:0; border:0; }
+  body .nav-links a { padding:.5rem .8rem; font-size:.875rem; }
+  body .nav-actions { margin-left:auto; gap:.5rem; }
+}
+@media(max-width:620px) {
+  body .nav { padding:.5rem 3vw; }
+  body .nav-brand { font-size:.875rem; gap:.35rem; padding:.25rem; }
+  body .cta-button { font-size:.875rem; padding:.5rem .65rem; }
+  body .work-role { gap:.65rem; padding:1rem; grid-template-columns:auto 1fr auto; }
+  body .work-role-icon { display:none; }
+  body .work-role:hover { padding:1rem; gap:.65rem; grid-template-columns:auto 1fr auto; }
+  body .work-header { flex-wrap:wrap; gap:.5rem; }
+  body .hero-header { justify-content:center; }
+  body .how-section,body .work-intro,body .about-cta { display:flex; flex-direction:column; gap:1rem; align-items:flex-start; }
+  body .screen-title { font-size:1.4rem; }
+  body .monitor-top { font-size:.8125rem; }
+  body .auth-roles { grid-template-columns:1fr; }
+  body .auth-fields { grid-template-columns:minmax(0,1fr); }
+  body .footer-brand { font-size:clamp(1.5rem,9vw,3rem); }
+}
+body .screen-subtitle, body .work-intro p { font-weight:500; }
+body .monitor-power { font-size:1rem; font-weight:700; }
+body .nav-links a:hover,body .nav-links a:focus-visible { color:var(--surface); background:var(--text); }
+body .work-role:hover :is(small,.work-role-arrow,.work-role-icon) { color:var(--text); }
+body .nav-brand:hover .brand-mark { background:var(--surface); color:var(--text); }
+body .auth-fields { grid-template-columns:minmax(0,2fr) minmax(0,1fr); }
+@media(max-width:520px) { body .auth-fields { grid-template-columns:minmax(0,1fr); } }
+
+/* Keep the original computer finishes. Separate its silhouette from the page. */
+body .computer :is(.monitor,.keyboard,.mouse,.computer-neck,.computer-base) {
+  border-color:var(--text);
+  outline:2px solid var(--surface);
+}
+body .computer { filter:drop-shadow(0 14px 0 rgb(39 19 51 / .16)) drop-shadow(0 24px 25px rgb(32 14 51 / .22)); }
+body .monitor-top, body .monitor-bottom { color:var(--text); }
+body .monitor-badge, body .monitor-top > span:first-child { background:var(--surface); padding:2px 8px; border-radius:5px; }
+
+@media(max-width:1000px) {
+  body .computer { width:94%; }
+  body .mouse { right:-3%; }
+  body .keyboard { margin-left:4%; }
+}
+
+body .auth-nav-link { background:var(--surface); color:var(--text); padding:.65rem .9rem; white-space:nowrap; font-size:.9375rem; line-height:1.35; }
+@media(max-width:620px) { body .auth-nav-link { font-size:.875rem; padding:.5rem .6rem; } }

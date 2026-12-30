@@ -1,0 +1,10 @@
+const fs=require('node:fs');
+process.chdir(__dirname);
+if(fs.existsSync('.env'))process.loadEnvFile('.env');
+const port=Number(process.env.PORT||5000);
+if(!Number.isInteger(port)||port<1||port>65535)throw Error('Invalid PORT');
+const path=require('node:path');
+const frontend=process.env.FRONTEND_DIR||path.resolve(__dirname,'../frontend');
+const app=require('./src/app').createApp({...process.env,FRONTEND_DIR:fs.existsSync(path.join(frontend,'index.html'))?frontend:undefined});
+const server=app.listen(port,'127.0.0.1',()=>console.log('UNVAGUE: http://127.0.0.1:'+port+' (frontend and API)'));
+for(const event of ['SIGINT','SIGTERM'])process.once(event,()=>server.close(()=>app.locals.close()));

@@ -1,0 +1,37 @@
+@base = http://127.0.0.1:5000/api
+### Health
+GET {{base}}/health
+
+### Preview (does not save)
+POST {{base}}/analyze
+Content-Type: application/json
+
+{"request":"Build a modern website for my business ASAP."}
+
+### Create and save
+# @name create
+POST {{base}}/briefs
+Content-Type: application/json
+
+{"request":"Build a five-page website with a contact form for INR 25000 ASAP."}
+
+### Answer a question after the client confirms the date
+POST {{base}}/briefs/{{create.response.body.id}}/clarify
+Content-Type: application/json
+
+{"version":1,"category":"deadline","answer":"2027-02-15"}
+
+### Edit a requirement
+PATCH {{base}}/briefs/{{create.response.body.id}}
+Content-Type: application/json
+
+{"version":2,"category":"style","status":"Confirmed","text":"Minimalist"}
+
+### Export
+GET {{base}}/briefs/{{create.response.body.id}}/export
+
+### Ranking demo using example profiles
+POST {{base}}/matches
+Content-Type: application/json
+
+{"skills":["React"],"styles":["minimalist"],"currency":"INR","budget":25000,"profiles":[{"id":"demo-a","skills":["React"],"styles":["minimalist"],"min":5000,"max":30000,"currency":"INR","available":true},{"id":"demo-b","skills":["Vue"],"styles":["retro"],"min":15000,"max":35000,"currency":"INR","available":true}]}

@@ -1,0 +1,39 @@
+unvague-logo {
+  --logo-ink:#48204f;
+  --logo-arrow:#942947;
+  display:block;
+  width:clamp(132px,14vw,174px);
+  aspect-ratio:720 / 184;
+}
+:is(html.dark,body.dark-mode) unvague-logo, body .nav-brand:hover unvague-logo {
+  --logo-ink:#fffbea;
+  --logo-arrow:#ffe5a1;
+}
+html.dark body .nav-brand:hover unvague-logo { --logo-ink:#48204f; --logo-arrow:#942947; }
+unvague-logo svg { display:block; width:100%; height:100%; overflow:hidden; }
+body .nav-brand { padding:4px 8px; }
+#app .topbar .brand { display:block; padding:3px; border-radius:5px; }
+@media(max-width:1350px) {
+  #app .topbar { display:flex; justify-content:space-between; }
+}
+@media(max-width:700px) {
+  #app .topbar .brand { width:39px; overflow:hidden; flex:none; }
+  #app .brand unvague-logo { width:113px; }
+}
+@media(max-width:390px) {
+  body .nav-brand { padding:4px; }
+  body .nav-brand unvague-logo { width:118px; }
+  #app .topbar { gap:2px; }
+  #app .top-actions .language-select { min-width:78px; width:78px; }
+}
+
+@media(max-width:700px) {
+  #app .topbar .language-select { white-space:nowrap; width:84px; padding-inline:4px; }
+  #app .theme-trigger span:last-child { display:none; }
+  #app .theme-trigger span:first-child { font-size:18px; }
+}
+@media(max-width:350px) {
+  #app .top-actions .mobile-menu { min-width:32px; padding:5px; }
+  #app .notification-trigger { padding:4px; }
+  #app .top-actions, #app .global-controls { gap:2px; }
+}

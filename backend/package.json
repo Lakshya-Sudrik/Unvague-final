@@ -1,0 +1,16 @@
+{
+  "name": "unvague-backend",
+  "private": true,
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=22.20.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/backend.test.js test/matching.test.js test/ai.test.js test/workspace.test.js"
+  },
+  "dependencies": {
+    "express": "4.22.3"
+  }
+}
