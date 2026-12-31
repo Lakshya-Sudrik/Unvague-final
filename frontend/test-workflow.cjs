@@ -71,7 +71,12 @@ const {once}=require('node:events');
   await freelancer.locator('#portfolio-form button').first().click();
   await freelancer.getByText('Portfolio saved.',{exact:true}).waitFor();
   await freelancer.locator('.left-rail [data-route=requests]').click();
+  await freelancer.route('**/api/requests/*', async route=>{
+    if(route.request().method()==='PATCH') await new Promise(resolve=>setTimeout(resolve,300));
+    await route.continue();
+  });
   await freelancer.locator('[data-request][data-choice=accepted]').click();
+  assert.equal(await freelancer.locator('[data-action=chat-decision][data-choice=accepted]').isDisabled(),true);
   await freelancer.locator('[data-action=chat-decision][data-choice=accepted]').click();
   await freelancer.getByText('Chat request updated.',{exact:true}).waitFor();
   await client.locator('.left-rail [data-route=requests]').click();

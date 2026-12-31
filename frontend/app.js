@@ -126,6 +126,10 @@
   async function run(task, message) {
     if(busy) return;
     busy=true;
+    const app = document.getElementById("app");
+    const buttons = [...app.querySelectorAll("button:not(:disabled)")];
+    app.setAttribute("aria-busy", "true");
+    buttons.forEach(button => { button.disabled = true; });
     try {
       await task();
       await refresh();
@@ -133,7 +137,11 @@
       if(message) toast(message);
     } catch(error) {
       toast(error.message || "Backend request failed. Try again.");
-    } finally { busy=false; }
+    } finally {
+      buttons.forEach(button => { if(button.isConnected) button.disabled = false; });
+      app.removeAttribute("aria-busy");
+      busy=false;
+    }
   }
   function renderPreservingEdits() {
     const values = Array.from(document.querySelectorAll("#app input:not([type=file]):not([data-language]), #app textarea, #app select:not([data-language])"))
