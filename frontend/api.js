@@ -56,6 +56,19 @@
     const response = await fetch(endpoint, { method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'signup', email }), signal: AbortSignal.timeout(20000) });
     await jsonResult(response, 'Could not resend confirmation');
   }
+  async function requestPasswordReset(email) {
+    const { url, key } = await settings();
+    const endpoint = new URL('/auth/v1/recover', url);
+    endpoint.searchParams.set('redirect_to', location.origin + '/login.html');
+    const response = await fetch(endpoint, { method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json' }, body: JSON.stringify({ email }), signal: AbortSignal.timeout(20000) });
+    await jsonResult(response, 'Could not request password reset');
+  }
+  async function resetPassword(token, password) {
+    const { url, key } = await settings();
+    const response = await fetch(new URL('/auth/v1/user', url), { method: 'PUT', headers: { apikey: key, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ password }), signal: AbortSignal.timeout(20000) });
+    await jsonResult(response, 'Could not reset password');
+    save(null);
+  }
   let refreshing;
   async function call(path, method = 'GET', body) {
     const sentToken = session?.token;
@@ -88,5 +101,5 @@
     }
     catch (error) { save(null); throw error; }
   }
-  window.UnvagueAPI = { call, settings, enter, signUp, resendConfirmation, hasSession: () => Boolean(session), signOut: () => save(null) };
+  window.UnvagueAPI = { call, settings, enter, signUp, resendConfirmation, requestPasswordReset, resetPassword, hasSession: () => Boolean(session), signOut: () => save(null) };
 })();

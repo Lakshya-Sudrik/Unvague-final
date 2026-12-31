@@ -132,14 +132,17 @@ const {once}=require('node:events');
   const authPage=await browser.newPage();
   authPage.on('pageerror',error=>errors.push(error.message));
   const signupCalls=[];
+  let recoveryRequested=false, passwordReset=false;
   let enrolled=false;
   await authPage.route('**/api/auth/config',route=>route.fulfill({json:{storage:'supabase',url:'https://auth.example.test',key:'public-test'}}));
   await authPage.route('https://auth.example.test/auth/v1/**',async route=>{
     const request=route.request();
-    if(request.method()==='OPTIONS')return route.fulfill({status:204,headers:{'access-control-allow-origin':url,'access-control-allow-methods':'POST','access-control-allow-headers':'apikey,content-type'}});
+    if(request.method()==='OPTIONS')return route.fulfill({status:204,headers:{'access-control-allow-origin':url,'access-control-allow-methods':'POST,PUT','access-control-allow-headers':'apikey,authorization,content-type'}});
     const body=request.postDataJSON();
     if(request.url().includes('/signup')){signupCalls.push(body);return route.fulfill({headers:{'access-control-allow-origin':url},json:{id:'mock-user'}});}
     if(request.url().includes('/resend'))return route.fulfill({headers:{'access-control-allow-origin':url},json:{}});
+    if(request.url().includes('/recover')){recoveryRequested=true;assert.equal(body.email,'signup@example.test');return route.fulfill({headers:{'access-control-allow-origin':url},json:{}});}
+    if(request.url().endsWith('/user')&&request.method()==='PUT'){passwordReset=true;assert.equal(request.headers().authorization,'Bearer recovery-test-token');assert.equal(body.password,'NewPassword!2026');return route.fulfill({headers:{'access-control-allow-origin':url},json:{id:'mock-user'}});}
     return route.fulfill({headers:{'access-control-allow-origin':url},json:{access_token:'local-demo',refresh_token:'mock-refresh',user:{user_metadata:{requested_workspace_role:'client'},app_metadata:{}}}});
   });
   await authPage.route('**/api/auth/complete-signup',route=>{enrolled=true;assert.equal(route.request().postDataJSON().role,'client');return route.fulfill({json:{id:'mock-user',role:'client',name:'Signup Test'}});});
@@ -165,6 +168,20 @@ const {once}=require('node:events');
   await authPage.locator('.auth-submit').click();
   await authPage.waitForURL('**/workspace.html');
   assert.equal(enrolled,true);
+  await authPage.goto(url+'/login.html');
+  await authPage.locator('#forgot-password').waitFor();
+  await authPage.locator('[name=email]').fill('signup@example.test');
+  await authPage.locator('#forgot-password').click();
+  await authPage.getByText('If an account exists for this email', {exact:false}).waitFor();
+  assert.equal(recoveryRequested,true);
+  await authPage.goto(url+'/login.html#access_token=recovery-test-token&type=recovery');
+  await authPage.reload();
+  await authPage.getByRole('heading',{name:'Set a new password'}).waitFor();
+  await authPage.locator('[name=password]').fill('NewPassword!2026');
+  await authPage.locator('[name=confirmPassword]').fill('NewPassword!2026');
+  await authPage.locator('.auth-submit').click();
+  await authPage.getByText('Password updated. Log in with your new password.').waitFor();
+  assert.equal(passwordReset,true);
   assert.deepEqual(errors,[]);
   console.log('Cloud signup, email confirmation prompt and verified login flow passed with mocked auth responses.');
   await authPage.close();

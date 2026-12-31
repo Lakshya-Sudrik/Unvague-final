@@ -139,7 +139,7 @@
         <label class="full-width" id="signup-name" hidden>Full name <input name="name" type="text" autocomplete="name" maxlength="100" disabled></label>
         <label id="signup-age" hidden>Age <input name="age" type="number" min="1" max="120" autocomplete="off" disabled></label>
         <label id="signup-phone" hidden>Phone number <input name="phone" type="tel" autocomplete="tel" minlength="7" maxlength="25" disabled></label>
-        <label class="full-width">Email <input name="email" type="email" autocomplete="email"></label>
+        <label class="full-width" id="auth-email">Email <input name="email" type="email" autocomplete="email"></label>
         <label class="full-width">Password <input name="password" type="password" autocomplete="current-password"></label>
         <p class="full-width" id="password-requirements" hidden>Use at least 8 characters, including uppercase and lowercase letters, a number and a symbol.</p>
         <label class="full-width" id="signup-confirm" hidden>Confirm password <input name="confirmPassword" type="password" autocomplete="new-password" disabled></label>
@@ -148,6 +148,7 @@
 
       <p class="auth-note" role="status" aria-live="polite">Connecting to the backend...</p>
       <button class="auth-demo" type="button" id="resend-confirmation" hidden>Resend verification email</button>
+      <button class="auth-demo" type="button" id="forgot-password" hidden>Forgot password?</button>
       <button class="auth-demo" type="button" id="retry-connection" hidden>Retry connection</button>
     </form>
 
@@ -203,8 +204,18 @@
       const retry = document.getElementById('retry-connection');
       const password = form.elements.password;
       const requirements = document.getElementById('password-requirements');
+      const forgot = document.getElementById('forgot-password');
+      const emailField = document.getElementById('auth-email');
       let signup = false;
+      let recoveryToken = null;
+      function strongPassword(value) {
+        return value.length >= 8 && /[A-Z]/.test(value) && /[a-z]/.test(value) && /[0-9]/.test(value) && /[^A-Za-z0-9\s]/.test(value);
+      }
       function setMode(create) {
+        recoveryToken = null;
+        emailField.hidden = false;
+        form.elements.email.disabled = false;
+        form.elements.email.required = true;
         signup = create;
         document.body.classList.toggle('signup-mode', create);
         document.getElementById('login-title').textContent = create ? 'Create an account' : 'Log in';
@@ -225,6 +236,7 @@
         password.autocomplete = create ? 'new-password' : 'current-password';
         requirements.hidden = !create;
         resend.hidden = create;
+        forgot.hidden = create;
         if (create) password.minLength = 8;
         else password.removeAttribute('minlength');
         submit.textContent = create ? 'Create account →' : 'Enter workspace →';
@@ -253,6 +265,24 @@
             history.replaceState(null, '', location.pathname);
             setMode(false);
             note.textContent = authError || (fragment.has('error') || params.has('error') ? 'Email verification failed. Request a new verification email.' : 'Email verification completed. Log in to continue.');
+            if (fragment.get('type') === 'recovery' && fragment.get('access_token') && !authError) {
+              recoveryToken = fragment.get('access_token');
+              document.getElementById('login-title').textContent = 'Set a new password';
+              document.querySelector('.login-header p').textContent = 'Recover your Unvague account';
+              emailField.hidden = true;
+              form.elements.email.disabled = true;
+              form.elements.email.required = false;
+              password.autocomplete = 'new-password';
+              password.minLength = 8;
+              requirements.hidden = false;
+              confirmField.hidden = false;
+              form.elements.confirmPassword.disabled = false;
+              form.elements.confirmPassword.required = true;
+              resend.hidden = true;
+              forgot.hidden = true;
+              submit.textContent = 'Update password';
+              note.textContent = 'Enter and confirm your new password.';
+            }
           }
         } else note.textContent = 'Choose a local demo identity. Workspace records are saved by the backend.';
         submit.disabled = false;
@@ -272,6 +302,14 @@
       });
       modeButtons[0].addEventListener('click', () => setMode(false));
       modeButtons[1].addEventListener('click', () => setMode(true));
+      forgot.addEventListener('click', async () => {
+        const email = form.elements.email.value.trim();
+        if (!email || !form.elements.email.checkValidity()) { note.textContent = 'Enter your email address first.'; form.elements.email.focus(); return; }
+        forgot.disabled = true;
+        try { await UnvagueAPI.requestPasswordReset(email); note.textContent = 'If an account exists for this email, check your inbox for a password reset link.'; }
+        catch (error) { note.textContent = error.message; }
+        finally { forgot.disabled = false; }
+      });
       async function enter(role, credentials) {
         submit.disabled = true;
         try {
@@ -284,8 +322,17 @@
         const storage = await ready;
         if (!storage) return;
         const data = Object.fromEntries(new FormData(form));
+        if (recoveryToken) {
+          if (!strongPassword(data.password)) { note.textContent = 'Your password must meet all five requirements above.'; return; }
+          if (data.password !== data.confirmPassword) { note.textContent = 'Passwords do not match.'; return; }
+          submit.disabled = true;
+          try { await UnvagueAPI.resetPassword(recoveryToken, data.password); password.value = ''; form.elements.confirmPassword.value = ''; setMode(false); note.textContent = 'Password updated. Log in with your new password.'; }
+          catch (error) { note.textContent = error.message; }
+          finally { submit.disabled = false; }
+          return;
+        }
         if (storage === 'supabase' && signup) {
-          if (data.password.length < 8 || !/[A-Z]/.test(data.password) || !/[a-z]/.test(data.password) || !/[0-9]/.test(data.password) || !/[^A-Za-z0-9\s]/.test(data.password)) { note.textContent = 'Your password must meet all five requirements above.'; return; }
+          if (!strongPassword(data.password)) { note.textContent = 'Your password must meet all five requirements above.'; return; }
           if (data.password !== data.confirmPassword) { note.textContent = 'Passwords do not match.'; return; }
           if (!data.name.trim()) { note.textContent = 'Enter your full name.'; return; }
           if (!/^[+0-9() .-]{7,25}$/.test(data.phone.trim())) { note.textContent = 'Enter a valid phone number.'; return; }
