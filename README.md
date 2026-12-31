@@ -1,5 +1,10 @@
 # Unvague
 
+## Live website
+
+- **Frontend:** [https://unvague-frontend.vercel.app/](https://unvague-frontend.vercel.app/)
+- **Backend API:** [https://unvague-backend.vercel.app/api/health](https://unvague-backend.vercel.app/api/health)
+
 The backend and frontend are maintained in separate folders.
 
 - [Backend](backend/README.md)
@@ -11,4 +16,3 @@ Run `npm ci` and `npm start` in `backend`. The server serves the sibling fronten
 
 For checks, run `npm test` in the backend and `npm ci`, `npm run check`, `npm run build`, and `npm test` in the frontend.
 
-Production: [Frontend](https://unvague-frontend.vercel.app/) and [API health](https://unvague-backend.vercel.app/api/health).
