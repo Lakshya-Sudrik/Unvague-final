@@ -141,6 +141,7 @@
         <label id="signup-phone" hidden>Phone number <input name="phone" type="tel" autocomplete="tel" minlength="7" maxlength="25" disabled></label>
         <label class="full-width">Email <input name="email" type="email" autocomplete="email"></label>
         <label class="full-width">Password <input name="password" type="password" autocomplete="current-password"></label>
+        <p class="full-width" id="password-requirements" hidden>Use at least 8 characters, including uppercase and lowercase letters, a number and a symbol.</p>
         <label class="full-width" id="signup-confirm" hidden>Confirm password <input name="confirmPassword" type="password" autocomplete="new-password" disabled></label>
       </div>
       <button type="submit" class="auth-submit" disabled>Enter workspace <span aria-hidden="true">→</span></button>
@@ -201,6 +202,7 @@
       const resend = document.getElementById('resend-confirmation');
       const retry = document.getElementById('retry-connection');
       const password = form.elements.password;
+      const requirements = document.getElementById('password-requirements');
       let signup = false;
       function setMode(create) {
         signup = create;
@@ -221,10 +223,12 @@
           input.required = create;
         }
         password.autocomplete = create ? 'new-password' : 'current-password';
+        requirements.hidden = !create;
+        resend.hidden = create;
         if (create) password.minLength = 8;
         else password.removeAttribute('minlength');
         submit.textContent = create ? 'Create account →' : 'Enter workspace →';
-        note.textContent = create ? 'Use a password of at least 8 characters. Verify your email before signing in.' : 'Sign in with your verified Supabase account.';
+        note.textContent = create ? 'After signing up, check your inbox for a verification link.' : 'Sign in with your verified Supabase account.';
       }
       let ready;
       function connect() {
@@ -244,10 +248,11 @@
         if (cloud) {
           setMode(params.get('mode') === 'signup');
           const fragment = new URLSearchParams(location.hash.slice(1));
-          if (fragment.has('access_token') || fragment.has('error')) {
-            history.replaceState(null, '', location.pathname + location.search);
+          const authError = fragment.get('error_description') || params.get('error_description');
+          if (fragment.has('access_token') || fragment.has('error') || params.has('error')) {
+            history.replaceState(null, '', location.pathname);
             setMode(false);
-            note.textContent = fragment.has('error') ? (fragment.get('error_description') || 'Email verification failed. Please try again.') : 'Email verification completed. Log in to continue.';
+            note.textContent = authError || (fragment.has('error') || params.has('error') ? 'Email verification failed. Request a new verification email.' : 'Email verification completed. Log in to continue.');
           }
         } else note.textContent = 'Choose a local demo identity. Workspace records are saved by the backend.';
         submit.disabled = false;
@@ -272,7 +277,7 @@
         try {
           await UnvagueAPI.enter(role, credentials);
           window.location.href = 'workspace.html';
-        } catch (error) { note.textContent = error.message; resend.hidden = error.code !== 'email_not_confirmed' && !/email not confirmed/i.test(error.message); submit.disabled = false; }
+        } catch (error) { note.textContent = error.code === 'invalid_credentials' ? 'Invalid login credentials. Check your email and password.' : error.message; submit.disabled = false; }
       }
       form.addEventListener('submit', async event => {
         event.preventDefault();
@@ -280,6 +285,7 @@
         if (!storage) return;
         const data = Object.fromEntries(new FormData(form));
         if (storage === 'supabase' && signup) {
+          if (data.password.length < 8 || !/[A-Z]/.test(data.password) || !/[a-z]/.test(data.password) || !/[0-9]/.test(data.password) || !/[^A-Za-z0-9\s]/.test(data.password)) { note.textContent = 'Your password must meet all five requirements above.'; return; }
           if (data.password !== data.confirmPassword) { note.textContent = 'Passwords do not match.'; return; }
           if (!data.name.trim()) { note.textContent = 'Enter your full name.'; return; }
           if (!/^[+0-9() .-]{7,25}$/.test(data.phone.trim())) { note.textContent = 'Enter a valid phone number.'; return; }
@@ -291,7 +297,7 @@
             password.value = '';
             form.elements.confirmPassword.value = '';
             resend.hidden = !result.verificationRequired;
-            note.textContent = result.verificationRequired ? 'Check your email for the confirmation link. After verifying, return here to log in.' : 'Account created. Log in to continue.';
+            note.textContent = result.verificationRequired ? 'Check your email for the confirmation link. Check spam if needed, or resend the verification email. After verifying, return here to log in.' : 'Account created. Log in to continue.';
           } catch (error) { note.textContent = error.message; }
           finally { submit.disabled = false; modeButtons.forEach(button => button.disabled = false); }
           return;

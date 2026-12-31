@@ -104,6 +104,19 @@ const {once}=require('node:events');
   await freelancer.locator('#verification-form button').waitFor();
   const admin=await session('admin');
   await admin.getByText('Logged hours: 1.5',{exact:true}).waitFor();
+  for (const width of [390, 1280, 1860]) {
+    await admin.setViewportSize({width,height:850});
+    assert.equal(await admin.locator('.admin-chart').evaluate(chart=>{
+      const bounds=chart.getBoundingClientRect();
+      return [...chart.querySelectorAll('.bar-column')].every(column=>{
+        const rect=column.getBoundingClientRect();
+        const count=column.querySelector('.bar-count').getBoundingClientRect();
+        const day=column.querySelector('small').getBoundingClientRect();
+        return rect.bottom<=bounds.bottom && rect.right<=bounds.right && count.bottom<=day.top;
+      });
+    }),true);
+  }
+  await admin.setViewportSize({width:1280,height:850});
   await admin.locator('.left-rail [data-route=verification]').click();
   await admin.locator('[data-action=verify-decision][data-choice=approved]').click();
   await admin.getByText('Verified',{exact:true}).waitFor();
@@ -137,6 +150,11 @@ const {once}=require('node:events');
   await authPage.locator('[name=age]').fill('24');
   await authPage.locator('[name=phone]').fill('+91 9999999999');
   await authPage.locator('[name=email]').fill('signup@example.test');
+  await authPage.locator('[name=password]').fill('weakpassword');
+  await authPage.locator('[name=confirmPassword]').fill('weakpassword');
+  await authPage.locator('.auth-submit').click();
+  await authPage.getByText('Your password must meet all five requirements above.').waitFor();
+  assert.equal(signupCalls.length,0);
   await authPage.locator('[name=password]').fill('TestPassword!2026');
   await authPage.locator('[name=confirmPassword]').fill('TestPassword!2026');
   await authPage.locator('.auth-submit').click();
